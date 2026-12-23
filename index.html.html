@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luna de Miel 2027 — Felipe & Stephanie (Dashboard Verificado)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- D3.js & TopoJSON for Minimalist Vector World Flight Map -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF8F5',
+            linen: '#F3EEE6',
+            charcoal: '#1C1917',
+            terracotta: '#B45309',
+            sage: '#2F5D50',
+            latam: '#1D4ED8',
+            muted: '#57534E',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1C1917;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .font-serif { font-family: 'Playfair Display', Georgia, serif; }
+    .tab-btn {
+      position: relative;
+      transition: color 0.2s ease;
+    }
+    .tab-btn.active {
+      color: #1C1917;
+      font-weight: 600;
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background-color: #B45309;
+      border-radius: 3px 3px 0 0;
+    }
+    .section-panel {
+      display: none;
+      animation: fadeUp 0.28s ease;
+    }
+    .section-panel.active {
+      display: block;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-lift {
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 34px -14px rgba(28, 25, 23, 0.14);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Flight Map & Table Interactivity */
+    .flight-arc {
+      fill: none;
+      stroke-linecap: round;
+      transition: stroke-opacity 0.2s ease, stroke-width 0.2s ease;
+      cursor: pointer;
+    }
+    .flight-arc.dimmed { stroke-opacity: 0.15; }
+    .flight-arc.highlighted { stroke-opacity: 1 !important; filter: drop-shadow(0 0 4px rgba(29, 78, 216, 0.45)); }
+    .flight-marker { cursor: pointer; transition: opacity 0.2s ease; }
+    .flight-marker.dimmed { opacity: 0.25; }
+    .flight-row { transition: background-color 0.15s ease; cursor: pointer; }
+    .flight-row:hover, .flight-row.active { background-color: #F3EEE6; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- HEADER EDITORIAL -->
+  <header class="relative bg-charcoal text-white overflow-hidden">
+    <img
+      src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1800&q=80"
+      onerror="this.src='https://placehold.co/1800x600/1C1917/FAF8F5?text=Luna+de+Miel+2027'"
+      alt="Paisaje costero"
+      class="absolute inset-0 w-full h-full object-cover opacity-30"
+    />
+    <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/80 to-charcoal/45"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 md:pt-14 md:pb-14">
+      <div class="flex flex-wrap items-center gap-2 mb-4">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium tracking-wider uppercase bg-white/10 border border-white/20 text-linen">
+          <i data-lucide="badge-check" class="w-3.5 h-3.5 text-amber-400"></i>
+          Precios Reales Verificados · 8 Alternativas
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-terracotta text-white">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          Incluye Alternativas Accesibles en Mauricio &amp; Moorea
+        </span>
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-5xl font-semibold tracking-tight leading-tight">
+        Luna de Miel 2027
+        <span class="italic font-normal text-linen/95 block sm:inline sm:ml-2 text-2xl sm:text-4xl">— Felipe &amp; Stephanie</span>
+      </h1>
+      <p class="mt-3 max-w-3xl text-sm sm:text-base text-stone-300 leading-relaxed">
+        Dossier ejecutivo con tarifas de mercado verificadas en <strong>hoteles boutique y vuelos desde Montevideo</strong>, comparando las 7 alternativas originales más la <strong>Opción 8: Lucca + Hawái + Moorea (Vuelta al Mundo, 23 noches)</strong> y su estrategia LATAM Pass Platinum.
+      </p>
+
+      <!-- Info Pills -->
+      <div class="mt-7 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+          <div class="flex items-center gap-1.5 text-linen/75 text-[11px] uppercase tracking-wider">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-400"></i> Salida ideal
+          </div>
+          <div class="mt-1 font-semibold text-sm sm:text-base">30 Ago 2027 · MVD</div>
+          <div class="text-xs text-stone-300">Casamiento: 28 Ago 2027</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+          <div class="flex items-center gap-1.5 text-linen/75 text-[11px] uppercase tracking-wider">
+            <i data-lucide="heart" class="w-3.5 h-3.5 text-amber-400"></i> Casamiento en Lucca
+          </div>
+          <div class="mt-1 font-semibold text-sm sm:text-base">Sábado 4 Sep 2027</div>
+          <div class="text-xs text-stone-300">Fattoria di Fubbiano, Italia</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+          <div class="flex items-center gap-1.5 text-linen/75 text-[11px] uppercase tracking-wider">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-400"></i> Duración
+          </div>
+          <div class="mt-1 font-semibold text-sm sm:text-base">~17–23 Noches</div>
+          <div class="text-xs text-stone-300">Ritmo tranquilo + descanso</div>
+        </div>
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5">
+          <div class="flex items-center gap-1.5 text-linen/75 text-[11px] uppercase tracking-wider">
+            <i data-lucide="award" class="w-3.5 h-3.5 text-blue-400"></i> Millas &amp; Estatus
+          </div>
+          <div class="mt-1 font-semibold text-sm sm:text-base">130.000 LATAM Pass</div>
+          <div class="text-xs text-stone-300">Categoría Platinum</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- STICKY NAVIGATION TABS -->
+  <nav class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-stone-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-1">
+        <button data-tab="resumen" class="tab-btn active whitespace-nowrap px-3.5 py-3 text-sm text-muted hover:text-charcoal flex items-center gap-2">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Resumen &amp; Ranking
+        </button>
+        <button data-tab="opciones" class="tab-btn whitespace-nowrap px-3.5 py-3 text-sm text-muted hover:text-charcoal flex items-center gap-2">
+          <i data-lucide="compass" class="w-4 h-4"></i> Todas las Opciones (8)
+        </button>
+        <button data-tab="vuelos" class="tab-btn whitespace-nowrap px-3.5 py-3 text-sm text-latam font-medium hover:text-charcoal flex items-center gap-2">
+          <i data-lucide="plane-takeoff" class="w-4 h-4"></i> Vuelos &amp; Millas LATAM
+        </button>
+        <button data-tab="hoteles" class="tab-btn whitespace-nowrap px-3.5 py-3 text-sm text-muted hover:text-charcoal flex items-center gap-2">
+          <i data-lucide="hotel" class="w-4 h-4"></i> Hoteles Boutique
+        </button>
+        <button data-tab="rtw" class="tab-btn whitespace-nowrap px-3.5 py-3 text-sm text-terracotta font-medium hover:text-charcoal flex items-center gap-2">
+          <i data-lucide="globe-2" class="w-4 h-4"></i> Borrador Lucca + Hawái + Moorea
+        </button>
+        <button data-tab="whatsapp" class="tab-btn whitespace-nowrap px-3.5 py-3 text-sm text-muted hover:text-charcoal flex items-center gap-2">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp &amp; Decisión
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+    <!-- ============================================================
+         TAB 1: RESUMEN & RANKING
+    ============================================================ -->
+    <section id="tab-resumen" class="section-panel active space-y-8">
+      <!-- Verified Market Alert Banner -->
+      <div class="bg-amber-50 border-l-4 border-terracotta rounded-r-2xl p-4 sm:p-5 flex items-start gap-3 shadow-sm">
+        <i data-lucide="info" class="w-5 h-5 text-terracotta shrink-0 mt-0.5"></i>
+        <div class="text-xs sm:text-sm text-charcoal leading-relaxed">
+          <strong class="font-semibold text-terracotta">Impacto de la verificación real de precios (Septiembre):</strong>
+          <em>Italia + Indonesia</em> resiste excelente (<strong>USD 12.850</strong>). <em>Italia + Mauricio</em> sube a <strong>USD 14.000</strong> con gama alta, pero baja a <strong>~USD 12.400</strong> con las nuevas alternativas accesibles. En cambio, <em>Moorea</em> en septiembre es mes pico: el <strong>Sofitel Kia Ora</strong> promedia <strong>USD 850–1.360/noche</strong>, disparando <em>Hawái + Moorea</em> a <strong>USD 19.500</strong> (baja a <strong>~USD 15.200</strong> con hoteles boutique accesibles).
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div onclick="openOptionDrawer(1)" role="button" tabindex="0" class="card-lift cursor-pointer bg-white rounded-2xl p-5 border border-stone-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-sage"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sage">🥇 Mejor Equilibrio</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-sage/10 text-sage font-semibold">4.6 / 5</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-charcoal mt-2">Italia + Indonesia</h3>
+          <p class="text-2xl font-bold text-charcoal mt-1">USD 12.850 <span class="text-xs font-normal text-muted">verif.</span></p>
+          <p class="text-xs text-muted mt-2">Clima seco ideal en septiembre, piscina privada accesible y mejor relación calidad/precio.</p>
+          <div class="mt-3 text-xs font-semibold text-sage flex items-center gap-1">Ver resumen, fotos y hoteles <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></div>
+        </div>
+
+        <div onclick="openOptionDrawer(2)" role="button" tabindex="0" class="card-lift cursor-pointer bg-white rounded-2xl p-5 border border-stone-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-charcoal"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-charcoal">🥈 Más Cómoda</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-charcoal font-semibold">4.4 / 5</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-charcoal mt-2">Italia + Mauricio</h3>
+          <p class="text-2xl font-bold text-charcoal mt-1">USD 14.000 <span class="text-xs font-normal text-muted">gama alta</span></p>
+          <p class="text-xs text-sage font-medium mt-1">Baja a ~USD 12.400 con hoteles accesibles</p>
+          <div class="mt-3 text-xs font-semibold text-charcoal flex items-center gap-1">Ver resumen, fotos y hoteles <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></div>
+        </div>
+
+        <div onclick="openOptionDrawer(7)" role="button" tabindex="0" class="card-lift cursor-pointer bg-white rounded-2xl p-5 border border-stone-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-terracotta"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-terracotta">🥉 Sin Italia</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-terracotta font-semibold">4.1 / 5</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-charcoal mt-2">Hawái + Moorea</h3>
+          <p class="text-2xl font-bold text-charcoal mt-1">USD 19.500 <span class="text-xs font-normal text-muted">Sofitel</span></p>
+          <p class="text-xs text-sage font-medium mt-1">Baja a ~USD 15.200 con boutique accesibles</p>
+          <div class="mt-3 text-xs font-semibold text-terracotta flex items-center gap-1">Ver resumen, fotos y hoteles <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></div>
+        </div>
+
+        <div onclick="openOptionDrawer(8)" role="button" tabindex="0" class="card-lift cursor-pointer bg-white rounded-2xl p-5 border-2 border-terracotta/50 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1 bg-latam"></div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-latam">🌍 Opción 8 · RTW</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-blue-50 text-latam font-semibold">3.8 / 5</span>
+          </div>
+          <h3 class="font-serif text-xl font-semibold text-charcoal mt-2">Lucca + Hawái + Moorea</h3>
+          <p class="text-2xl font-bold text-charcoal mt-1">USD 21.200 <span class="text-xs font-normal text-muted">Sofitel</span></p>
+          <p class="text-xs text-sage font-medium mt-1">Baja a ~USD 16.900 con boutique accesibles</p>
+          <div class="mt-3 text-xs font-semibold text-latam flex items-center gap-1">Ver resumen, fotos y hoteles <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></div>
+        </div>
+      </div>
+
+      <!-- Interactive Chart -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-serif text-2xl font-semibold text-charcoal">Precios Reales Verificados vs. Alternativa Accesible vs. Score</h2>
+            <p class="text-xs text-muted mt-0.5">Eje izquierdo: USD total estimado para 2 personas · Eje derecho: Puntaje ponderado (1–5)</p>
+          </div>
+        </div>
+        <div class="relative h-80 sm:h-96">
+          <canvas id="comparisonChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Sortable Summary Table -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-2xl font-semibold text-charcoal">Tabla Resumen Ordenable (Precios Verificados)</h2>
+            <p class="text-xs text-muted mt-0.5">Hacé clic en cualquier encabezado para reordenar, o en una fila para abrir su dossier completo.</p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-linen text-charcoal font-medium">Base doble · 2 personas (USD)</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left" id="summaryTable">
+            <thead class="bg-charcoal text-white text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3.5 cursor-pointer hover:bg-stone-800" data-sort="name">Alternativa ↕</th>
+                <th class="px-4 py-3.5 text-center cursor-pointer hover:bg-stone-800" data-sort="nightsNum">Noches ↕</th>
+                <th class="px-4 py-3.5 text-right cursor-pointer hover:bg-stone-800" data-sort="vuelos">Vuelos ↕</th>
+                <th class="px-4 py-3.5 text-right cursor-pointer hover:bg-stone-800" data-sort="alojamiento">Hoteles ↕</th>
+                <th class="px-4 py-3.5 text-right cursor-pointer hover:bg-stone-800 bg-terracotta/90" data-sort="cost">Total Verif. ↕</th>
+                <th class="px-4 py-3.5 text-right cursor-pointer hover:bg-stone-800 bg-sage/90" data-sort="accessibleCost">Con Accesibles ↕</th>
+                <th class="px-4 py-3.5 text-center cursor-pointer hover:bg-stone-800" data-sort="score">Score ↕</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200" id="summaryTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2: TODAS LAS OPCIONES (8)
+    ============================================================ -->
+    <section id="tab-opciones" class="section-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal">Todas las Opciones Analizadas (8)</h2>
+          <p class="text-sm text-muted mt-1">Tocá cualquier tarjeta para abrir la galería de fotos, actividades, hoteles verificados y ruta en el mapa.</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="optionFilters">
+          <button data-filter="all" class="filter-pill active px-3.5 py-1.5 rounded-full text-xs font-medium border border-charcoal bg-charcoal text-white transition">Todas (8)</button>
+          <button data-filter="finalista" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">Finalistas + RTW (4)</button>
+          <button data-filter="con-italia" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">Con Italia (7)</button>
+          <button data-filter="buen-clima" class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">Buen Clima Sept. (4)</button>
+        </div>
+      </div>
+
+      <div id="optionsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: VUELOS & MILLAS LATAM (CON MAPA INTERACTIVO D3.JS)
+    ============================================================ -->
+    <section id="tab-vuelos" class="section-panel space-y-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal">Mapas de Rutas Aéreas &amp; Millas LATAM Pass</h2>
+          <p class="text-sm text-muted mt-1">Seleccioná cualquier alternativa para ver el mapa mundial de tramos, horas estimadas y enlaces a Google Flights.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full bg-blue-50 text-latam border border-blue-200 font-medium shrink-0">
+          <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5"></i> Pasá el mouse por una fila o arco para resaltar
+        </span>
+      </div>
+
+      <!-- Route Selector Pills -->
+      <div class="flex flex-wrap gap-2" id="routeSelectorPills">
+        <button data-route="op8a" class="rfilter-pill active px-3.5 py-2 rounded-xl text-xs font-semibold border border-charcoal bg-charcoal text-white shadow-sm transition">
+          Opción 8A: Lucca + Hawái + Moorea (vía Auckland)
+        </button>
+        <button data-route="op8b" class="rfilter-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">
+          Opción 8B: Lucca + Hawái + Moorea (vía LAX)
+        </button>
+        <button data-route="op1" class="rfilter-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">
+          Opción 1: Italia + Indonesia
+        </button>
+        <button data-route="op2" class="rfilter-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">
+          Opción 2: Italia + Mauricio
+        </button>
+        <button data-route="op7" class="rfilter-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">
+          Opción 7: Hawái + Moorea
+        </button>
+        <button data-route="op5" class="rfilter-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">
+          Opción 5: Sri Lanka + Maldivas
+        </button>
+        <button data-route="op6" class="rfilter-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">
+          Opción 6: Japón + Indonesia
+        </button>
+        <button data-route="op3" class="rfilter-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">
+          Opción 3: Sing. + Viet. + Ind.
+        </button>
+        <button data-route="op4" class="rfilter-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">
+          Opción 4: Tai. + Cam. + Ind.
+        </button>
+      </div>
+
+      <!-- SIDE-BY-SIDE INTERACTIVE MAP + SEGMENTS TABLE -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Left Panel: Vector World Map -->
+        <div class="xl:col-span-7 bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="mapRouteTitle" class="font-semibold text-sm sm:text-base text-charcoal">Opción 8A — Lucca + Hawái + Moorea (vía Auckland)</h3>
+              <p id="mapRouteSubtitle" class="text-xs text-muted">9 tramos · Regreso por Oceanía ideal para LATAM Pass</p>
+            </div>
+            <span id="mapTotalHours" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-linen text-charcoal">~64,1 h de vuelo</span>
+          </div>
+
+          <div class="relative bg-white w-full aspect-[16/9] min-h-[290px]" id="flightMapContainer">
+            <svg id="worldFlightSvg" class="w-full h-full block"></svg>
+          </div>
+
+          <!-- Legend -->
+          <div class="px-5 py-3 border-t border-stone-100 bg-white flex flex-wrap items-center gap-5 text-xs text-stone-700">
+            <span class="inline-flex items-center gap-2 font-medium">
+              <span class="inline-block w-6 h-0.5 bg-[#1D4ED8] rounded-full"></span> Con millas
+            </span>
+            <span class="inline-flex items-center gap-2 font-medium">
+              <span class="inline-block w-6 h-0.5 bg-[#1C1917] rounded-full"></span> Ida, en efectivo
+            </span>
+            <span class="inline-flex items-center gap-2 font-medium">
+              <span class="inline-block w-6 border-t-2 border-dashed border-[#6B7280]"></span> Vuelta, en efectivo
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Panel: Clean Flight Segments Table -->
+        <div class="xl:col-span-5 bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-stone-200 text-xs font-medium text-stone-500">
+                  <th class="px-4 py-3 w-12">N.º</th>
+                  <th class="px-3 py-3">Tramo</th>
+                  <th class="px-3 py-3 text-right w-16">Horas</th>
+                  <th class="px-4 py-3">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="flightTableBody" class="divide-y divide-stone-100 text-sm"></tbody>
+            </table>
+          </div>
+          <div class="px-4 py-3.5 bg-stone-50/70 border-t border-stone-100 text-xs text-stone-500 leading-relaxed">
+            Ningún vuelo está confirmado para sus fechas de 2027. «Ruta verificada» indica que la ruta comercial operó regularmente en 2026.
+          </div>
+        </div>
+      </div>
+
+      <!-- LATAM Pass Platinum Strategy -->
+      <div class="bg-charcoal text-white rounded-2xl p-6 sm:p-8 shadow-md grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/30 mb-3">
+            Estrategia 130.000 Millas LATAM Pass
+          </span>
+          <h3 class="font-serif text-2xl font-semibold">Cómo exprimir el saldo para 2 personas</h3>
+          <p class="text-sm text-stone-300 mt-2 leading-relaxed">
+            Eviten canjear millas en hoteles o catálogos. El mayor retorno está en <strong>tramos troncales operados por LATAM</strong> en tarifa promocional Economy (p. ej. <em>GRU → Milán/Madrid</em>, <em>MVD → LIM/SCL → LAX</em> o el regreso <em>AKL → SCL → MVD</em> en la Opción 8A).
+          </p>
+        </div>
+        <div class="bg-white/10 border border-white/15 rounded-xl p-5 space-y-2.5 text-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber-400 mb-1">Beneficios Categoría Platinum</div>
+          <div class="flex items-center gap-2"><i data-lucide="arrow-up-circle" class="w-4 h-4 text-blue-400"></i> Tramos de cortesía para Upgrade (postulación 48 h antes en tarifa elegible).</div>
+          <div class="flex items-center gap-2"><i data-lucide="briefcase" class="w-4 h-4 text-blue-400"></i> Equipaje adicional (ideal para combinar ropa de boda y playa).</div>
+          <div class="flex items-center gap-2"><i data-lucide="armchair" class="w-4 h-4 text-blue-400"></i> Selección de asientos y embarque prioritario.</div>
+          <div class="flex items-center gap-2"><i data-lucide="infinity" class="w-4 h-4 text-blue-400"></i> No vencimiento de millas mientras mantengan estatus.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 4: HOTELES BOUTIQUE (VERIFICADOS + ACCESIBLES)
+    ============================================================ -->
+    <section id="tab-hoteles" class="section-panel space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal">Hoteles Boutique: Verificados &amp; Alternativas Accesibles</h2>
+          <p class="text-sm text-muted mt-1">Incluimos las nuevas opciones boutique accesibles en <strong>Mauricio</strong> y <strong>Moorea</strong> para controlar el presupuesto en septiembre.</p>
+        </div>
+        <div class="flex flex-wrap gap-2" id="hotelFilters">
+          <button data-dest="all" class="hfilter-pill active px-3 py-1.5 rounded-full text-xs font-medium border border-charcoal bg-charcoal text-white transition">Todos</button>
+          <button data-dest="accessible" class="hfilter-pill px-3 py-1.5 rounded-full text-xs font-medium border border-sage text-sage bg-sage/10 hover:bg-sage hover:text-white transition">✨ Alternativas Accesibles (4)</button>
+          <button data-dest="Liguria / Lucca" class="hfilter-pill px-3 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">Liguria / Lucca</button>
+          <button data-dest="Ubud" class="hfilter-pill px-3 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">Ubud</button>
+          <button data-dest="Gili Air" class="hfilter-pill px-3 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">Gili Air</button>
+          <button data-dest="Mauricio" class="hfilter-pill px-3 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">Mauricio</button>
+          <button data-dest="Kauai" class="hfilter-pill px-3 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">Kauai</button>
+          <button data-dest="Moorea" class="hfilter-pill px-3 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-charcoal hover:border-charcoal transition">Moorea</button>
+        </div>
+      </div>
+
+      <div id="hotelsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ============================================================
+         TAB 5: BORRADOR LUCCA + HAWÁI + MOOREA (OPCIÓN 8)
+    ============================================================ -->
+    <section id="tab-rtw" class="section-panel space-y-8">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 border-2 border-terracotta/40 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-terracotta text-white">OPCIÓN 8: Vuelta al Mundo (23 Noches)</span>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-sage/10 text-sage">30 Ago → 22 Sep 2027</span>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-linen text-charcoal">USD 21.200 (Sofitel) · ~USD 16.900 (Accesibles)</span>
+        </div>
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal">Borrador Optimizado: Lucca + Hawái + Moorea</h2>
+        <p class="text-sm text-muted mt-2 max-w-3xl leading-relaxed">
+          Une el casamiento en <strong>Fattoria di Fubbiano (Lucca)</strong> con la aventura de <strong>Kauai + Oahu</strong> y el cierre en <strong>Moorea</strong>. Con tarifas verificadas de septiembre, el choice de hotel en Moorea mueve el presupuesto en más de <strong>USD 4.300</strong>.
+        </p>
+
+        <div class="mt-6 grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div class="bg-linen/70 rounded-xl p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-muted">Vuelos Est.</div>
+            <div class="font-bold text-charcoal text-lg mt-0.5">$7.200</div>
+          </div>
+          <div class="bg-linen/70 rounded-xl p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-muted">Hoteles (Sofitel)</div>
+            <div class="font-bold text-terracotta text-lg mt-0.5">$10.500</div>
+          </div>
+          <div class="bg-sage/10 border border-sage/30 rounded-xl p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-sage font-semibold">Hoteles (Acces.)</div>
+            <div class="font-bold text-sage text-lg mt-0.5">$6.200</div>
+          </div>
+          <div class="bg-linen/70 rounded-xl p-3 text-center">
+            <div class="text-[11px] uppercase tracking-wider text-muted">Comidas + Act.</div>
+            <div class="font-bold text-charcoal text-lg mt-0.5">$2.900</div>
+          </div>
+          <div class="bg-linen/70 rounded-xl p-3 text-center col-span-2 sm:col-span-1">
+            <div class="text-[11px] uppercase tracking-wider text-muted">Traslados</div>
+            <div class="font-bold text-charcoal text-lg mt-0.5">$600</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparativa Ruta A (Auckland) vs Ruta B (LAX) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="rounded-2xl p-5 border-2 border-sage bg-sage/5 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">Ruta A · Vía Auckland (AKL)</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-sage text-white font-semibold">Recomendada LATAM Pass</span>
+          </div>
+          <pre class="bg-white border border-sage/30 rounded-xl p-3 text-xs font-mono text-charcoal overflow-x-auto leading-relaxed mb-3">PPT ──(Air NZ / Air Tahiti Nui ~5h40m)──► AKL
+AKL ──(LATAM ~11h05m)──► SCL ──(LATAM ~2h)──► MVD</pre>
+          <ul class="space-y-1.5 text-xs text-charcoal flex-1">
+            <li class="flex items-start gap-2"><span class="text-sage font-bold">✓</span> <strong>Menos fricción migratoria:</strong> Evita pasar por EE. UU. al regreso.</li>
+            <li class="flex items-start gap-2"><span class="text-sage font-bold">✓</span> <strong>Encaje LATAM Pass:</strong> Ideal para usar sus 130.000 millas y categoría Platinum en el tramo troncal AKL → SCL → MVD.</li>
+            <li class="flex items-start gap-2"><span class="text-terracotta font-bold">!</span> <strong>A considerar:</strong> Salto fuerte de línea internacional de fecha.</li>
+          </ul>
+          <button onclick="jumpToFlightMap('op8a')" class="mt-4 inline-flex items-center justify-center gap-2 text-xs font-semibold bg-sage text-white px-4 py-2 rounded-xl hover:opacity-90 transition">
+            <i data-lucide="map" class="w-3.5 h-3.5"></i> Ver Ruta A en el mapa de vuelos
+          </button>
+        </div>
+
+        <div class="rounded-2xl p-5 border border-stone-300 bg-white flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-charcoal">Ruta B · Vía Los Ángeles (LAX)</span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-stone-200 text-charcoal font-semibold">Alternativa clásica</span>
+          </div>
+          <pre class="bg-linen/50 border border-stone-200 rounded-xl p-3 text-xs font-mono text-charcoal overflow-x-auto leading-relaxed mb-3">PPT ──(Air Tahiti Nui / Air France ~8h20m)──► LAX
+LAX ──(LATAM ~12h)──► SCL / GRU ──(LATAM)──► MVD</pre>
+          <ul class="space-y-1.5 text-xs text-charcoal flex-1">
+            <li class="flex items-start gap-2"><span class="text-sage font-bold">✓</span> <strong>Menor salto de fecha:</strong> No cruza hacia Oceanía.</li>
+            <li class="flex items-start gap-2"><span class="text-sage font-bold">✓</span> <strong>Más frecuencias:</strong> Mayor disponibilidad semanal entre Tahití y EE. UU.</li>
+            <li class="flex items-start gap-2"><span class="text-terracotta font-bold">✕</span> <strong>Tránsito en EE. UU.:</strong> Implica migración y retiro/re-despacho de equipaje.</li>
+          </ul>
+          <button onclick="jumpToFlightMap('op8b')" class="mt-4 inline-flex items-center justify-center gap-2 text-xs font-semibold bg-charcoal text-white px-4 py-2 rounded-xl hover:opacity-90 transition">
+            <i data-lucide="map" class="w-3.5 h-3.5"></i> Ver Ruta B en el mapa de vuelos
+          </button>
+        </div>
+      </div>
+
+      <!-- Day-by-Day Table -->
+      <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-stone-200">
+          <h3 class="font-serif text-2xl font-semibold text-charcoal">Itinerario Día a Día (23 Noches: 30 Ago – 22 Sep 2027)</h3>
+          <p class="text-xs text-muted mt-0.5">Italia / Lucca (5n) · Kauai (4n) · Oahu (2n) · Moorea (8n) · Conexiones/Tránsito (4n)</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-charcoal text-white text-xs uppercase tracking-wider">
+              <tr>
+                <th class="px-4 py-3">Fecha</th>
+                <th class="px-4 py-3">Etapa / Base</th>
+                <th class="px-4 py-3">Plan y Logística Clave</th>
+                <th class="px-4 py-3 text-center">Noches</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200 text-xs sm:text-sm">
+              <tr><td class="px-4 py-3 font-medium whitespace-nowrap">30–31 Ago</td><td class="px-4 py-3 font-semibold">Vuelo MVD → Italia</td><td class="px-4 py-3 text-muted">Salida desde Montevideo (MVD) vía GRU hacia Milán/Roma (MXP/FCO).</td><td class="px-4 py-3 text-center">1 (vuelo)</td></tr>
+              <tr class="bg-linen/40"><td class="px-4 py-3 font-medium whitespace-nowrap">31 Ago–3 Sep</td><td class="px-4 py-3 font-semibold">Liguria (Tellaro/Lerici)</td><td class="px-4 py-3 text-muted">Descanso posvuelo a 1 h de Lucca. Locanda Miranda (~$165/n) y calas públicas.</td><td class="px-4 py-3 text-center font-semibold">3</td></tr>
+              <tr><td class="px-4 py-3 font-medium whitespace-nowrap">3–5 Sep</td><td class="px-4 py-3 font-semibold text-terracotta">Lucca (Casamiento)</td><td class="px-4 py-3 text-muted">Palazzo Dipinto (~$240/n). <strong>Sáb 4 Sep: Fattoria di Fubbiano.</strong></td><td class="px-4 py-3 text-center font-semibold">2</td></tr>
+              <tr class="bg-linen/40"><td class="px-4 py-3 font-medium whitespace-nowrap">5–6 Sep</td><td class="px-4 py-3 font-semibold">Tránsito Europa → LAX → Kauai</td><td class="px-4 py-3 text-muted">Vuelo directo Roma → Los Ángeles (ITA Airways) + conexión a Kauai (LIH).</td><td class="px-4 py-3 text-center font-semibold">1</td></tr>
+              <tr><td class="px-4 py-3 font-medium whitespace-nowrap">6–10 Sep</td><td class="px-4 py-3 font-semibold text-sage">Kauai (Hawái)</td><td class="px-4 py-3 text-muted">Na Pali Coast, Waimea Canyon, kayak. Ko'a Kea (+ $101/n en resort fee y valet).</td><td class="px-4 py-3 text-center font-semibold">4</td></tr>
+              <tr class="bg-linen/40"><td class="px-4 py-3 font-medium whitespace-nowrap">10–12 Sep</td><td class="px-4 py-3 font-semibold text-sage">Oahu / Honolulu</td><td class="px-4 py-3 text-muted">Vuelo corto LIH → HNL. North Shore y descanso previo al vuelo a Tahití.</td><td class="px-4 py-3 text-center font-semibold">2</td></tr>
+              <tr><td class="px-4 py-3 font-medium whitespace-nowrap">12 Sep (Mar/Sáb)</td><td class="px-4 py-3 font-semibold text-terracotta">Enlace Crítico HNL → PPT</td><td class="px-4 py-3 text-muted">Vuelo directo Hawaiian Airlines (~6 h, frecuencias martes o sábado) + ferry a Moorea.</td><td class="px-4 py-3 text-center">1 (PPT)</td></tr>
+              <tr class="bg-linen/40"><td class="px-4 py-3 font-medium whitespace-nowrap">13–21 Sep</td><td class="px-4 py-3 font-semibold text-sage">Moorea (Polinesia)</td><td class="px-4 py-3 text-muted">Snorkel con rayas y ballenas jorobadas. <strong>Ahorro clave:</strong> Cook's Bay / Hibiscus vs Sofitel Kia Ora.</td><td class="px-4 py-3 text-center font-semibold">8</td></tr>
+              <tr><td class="px-4 py-3 font-medium whitespace-nowrap">21–22 Sep</td><td class="px-4 py-3 font-semibold">Regreso Ruta A o B → MVD</td><td class="px-4 py-3 text-muted">Ruta A: PPT → AKL → SCL → MVD · Ruta B: PPT → LAX → SCL/GRU → MVD.</td><td class="px-4 py-3 text-center">1 (vuelo)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 6: WHATSAPP & DECISIÓN
+    ============================================================ -->
+    <section id="tab-whatsapp" class="section-panel space-y-6">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-sage/10 text-sage border border-sage/20 mb-2">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Listo para enviar
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-charcoal">Resumen para WhatsApp &amp; Decisión</h2>
+          <p class="text-sm text-muted mt-1">Con los costos totales verificados actualizados (sin mencionar millas ni tope de presupuesto).</p>
+        </div>
+
+        <div class="bg-[#E5DDD5] p-4 sm:p-6 rounded-3xl shadow-inner border border-stone-300/60">
+          <div class="bg-[#DCF8C6] text-stone-900 rounded-2xl rounded-tr-sm p-5 sm:p-6 shadow-sm text-sm leading-relaxed whitespace-pre-line font-sans" id="whatsappText">💍 *LUNA DE MIEL 2027 — Felipe y Stephanie*
+
+Actualizamos los números con *precios reales de mercado* para septiembre (vuelos + hoteles boutique) y estas son nuestras *finalistas*:
+
+🥇 *1. Italia + Indonesia (19n) — USD 12.850*
+• *Ruta:* Liguria (3n) → Lucca (2n, casamiento) → Ubud (5n) → Gili Air (5n) → Sur de Bali (2n).
+• *Por qué gana:* Clima seco ideal, la mejor relación calidad/precio y villas con piscina privada (*The Udaya* y *Slow Villas*).
+
+🥈 *2. Italia + Mauricio (18n) — USD 14.000 (baja a ~USD 12.400 con boutique accesibles)*
+• *Ruta:* Liguria (3n) → Lucca (2n) → Norte (5n) → Le Morne (7n) → Blue Bay (1n).
+• *Por qué brilla:* La más cómoda en vuelos y menor jet lag (+2 h desde Italia). Playas increíbles y trekking en Le Morne.
+
+🥉 *3. Hawái + Moorea (sin Italia, 18n) — USD 19.500 (baja a ~USD 15.200 con boutique accesibles)*
+• *Ruta:* Oahu (2n) → Kauai (4n) → Honolulu (1n) → Moorea (9n) → Tahití (1n).
+• *Ojo:* Septiembre es mes pico en Moorea y el *Sofitel Kia Ora* promedia USD 850–1.360/noche. Con *Cook's Bay* o *Hibiscus* baja fuerte.
+
+🌍 *Opción 8: Lucca + Hawái + Moorea (23n RTW) — USD 21.200 (baja a ~USD 16.900 con boutique accesibles)*
+• *Balance:* Lo tiene TODO (casamiento + Na Pali Coast + ballenas en Moorea), pero es la más cara y con más horas de vuelo.
+
+¿Con cuál avanzamos para bloquear fechas y hoteles? ✨</div>
+        </div>
+
+        <div class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="copyWhatsappBtn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-charcoal hover:bg-stone-800 text-white font-medium text-sm shadow-md transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copiar para WhatsApp
+          </button>
+          <span id="copyConfirm" class="hidden inline-flex items-center gap-1.5 text-sm font-medium text-sage">
+            <i data-lucide="check-circle" class="w-4 h-4"></i> ¡Copiado al portapapeles!
+          </span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SLIDE-OVER DRAWER: PANEL DE RESUMEN DE OPCIÓN -->
+  <div id="optionDetailOverlay" onclick="closeOptionDrawer()" class="fixed inset-0 z-50 bg-charcoal/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300"></div>
+  <aside id="optionDetailDrawer" aria-hidden="true" class="fixed top-0 right-0 bottom-0 z-50 w-full max-w-3xl bg-cream shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col overflow-hidden">
+    <div class="px-5 sm:px-7 py-4 bg-white border-b border-stone-200 flex items-center justify-between gap-4 shrink-0">
+      <div class="min-w-0">
+        <div id="drawerBadges" class="flex flex-wrap items-center gap-1.5 mb-1"></div>
+        <h2 id="drawerTitle" class="font-serif text-xl sm:text-2xl font-semibold text-charcoal truncate">Resumen de Opción</h2>
+      </div>
+      <button onclick="closeOptionDrawer()" aria-label="Cerrar panel" class="p-2 rounded-full bg-linen hover:bg-stone-200 text-charcoal transition shrink-0">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div id="drawerBody" class="flex-1 overflow-y-auto px-5 sm:px-7 py-6 space-y-7"></div>
+
+    <div class="px-5 sm:px-7 py-4 bg-white border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
+      <div>
+        <div class="text-[11px] uppercase tracking-wider text-muted">Total verificado del viaje (2 pax)</div>
+        <div id="drawerFooterTotal" class="text-xl font-bold text-charcoal">USD 0</div>
+      </div>
+      <div class="flex items-center gap-2.5 w-full sm:w-auto">
+        <button onclick="closeOptionDrawer()" class="px-4 py-2.5 rounded-xl border border-stone-300 text-charcoal text-sm font-medium hover:bg-linen transition">
+          Cerrar
+        </button>
+        <button id="drawerFlightMapBtn" class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-charcoal hover:bg-terracotta text-white text-sm font-semibold shadow-sm transition">
+          <i data-lucide="map" class="w-4 h-4"></i> Ver ruta en el mapa de vuelos
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <footer class="border-t border-stone-200 bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+      <span>Luna de Miel 2027 · Felipe &amp; Stephanie (Montevideo, Uruguay)</span>
+      <span>Tarifas verificadas de referencia · Sujetas a disponibilidad 2027</span>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT DATA & LOGIC -->
+  <script>
+    // ============================================================
+    // 1. OPTIONS DATA (CON PRECIOS REALES VERIFICADOS)
+    // ============================================================
+    const optionsData = [
+      {
+        id: 1, rank: 1, medal: '🥇',
+        routeKey: 'op1',
+        name: 'Italia + Indonesia',
+        tags: ['finalista', 'con-italia', 'buen-clima'],
+        badge: 'Finalista #1',
+        nights: '19 noches', nightsNum: 19,
+        ritmo: 'Equilibrado (pocos cambios de hotel)',
+        cost: 12850, accessibleCost: 12850,
+        vuelos: 5100, alojamiento: 4100, comidas: 1450, actividades: 1200, traslados: 1000,
+        score: 4.6, climateLabel: 'Excelente (Seco)', climateType: 'good',
+        itinerary: 'Tellaro/Lerici (3n) → Lucca (2n) → Ubud (5n) → Gili Air (5n) → Sur Bali (2n)',
+        tramos: '6–8 tramos · 53–62 h',
+        img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          { url: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=900&q=80', caption: 'Costa de Liguria (Italia)' },
+          { url: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=900&q=80', caption: 'Arrozales y templos en Ubud' },
+          { url: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=900&q=80', caption: 'Snorkel con tortugas en Gili Air' }
+        ],
+        activities: {
+          playa: ['Snorkel con tortugas en Gili Air', 'Paseo en barco al atardecer', 'Calas gratuitas en Fiascherino (Liguria)'],
+          trekking: ['Caminata por terrazas de arroz Tegalalang', 'Cascadas alrededor de Ubud', 'Bicicleta por aldeas balinesas'],
+          cultura: ['Templos de agua en Bali', 'Casamiento en Fattoria di Fubbiano (Lucca)', 'Pueblos históricos de Liguria'],
+          gastronomia: ['Clase de cocina balinesa tradicional', 'Restaurantes de mariscos en Tellaro', 'Cafés boutique en Ubud']
+        },
+        hotelBreakdown: [
+          { stage: 'Liguria (Tellaro)', nights: 3, hotel: 'Locanda Miranda', range: '~$165/n (verif.)', subtotal: 495, url: 'https://www.google.com/travel/hotels?q=Locanda+Miranda+Tellaro+Italy' },
+          { stage: 'Lucca', nights: 2, hotel: 'Palazzo Dipinto', range: '~$240/n (verif.)', subtotal: 480, url: 'https://www.google.com/travel/hotels?q=Palazzo+Dipinto+Lucca+Italy' },
+          { stage: 'Ubud', nights: 5, hotel: 'The Udaya Resorts & Spa', range: '~$228/n en sept (verif.)', subtotal: 1140, url: 'https://www.google.com/travel/hotels?q=The+Udaya+Resorts+and+Spa+Ubud' },
+          { stage: 'Gili Air', nights: 5, hotel: 'Slow Private Pool Villas', range: '~$230/n (verif.)', subtotal: 1150, url: 'https://www.google.com/travel/hotels?q=Slow+Private+Pool+Villas+Gili+Air' },
+          { stage: 'Sur de Bali (DPS)', nights: 2, hotel: 'Jimbaran Puri / boutique', range: '~$417/n est.', subtotal: 835, url: 'https://www.google.com/travel/hotels?q=Jimbaran+Puri+Bali' }
+        ],
+        pros: 'Resiste excelente la verificación de precios. Clima seco ideal en septiembre, piscina privada accesible y cocina balinesa.',
+        cons: 'Vuelos largos desde Uruguay y traslado en lancha rápida a Gili Air.'
+      },
+      {
+        id: 2, rank: 2, medal: '🥈',
+        routeKey: 'op2',
+        name: 'Italia + Mauricio',
+        tags: ['finalista', 'con-italia', 'buen-clima'],
+        badge: 'Finalista #2',
+        nights: '18 noches', nightsNum: 18,
+        ritmo: 'Muy tranquilo (menor jet lag)',
+        cost: 14000, accessibleCost: 12400,
+        accessibleNote: 'Baja a ~$12.400 usando Seapoint Boutique Hotel (Norte) y La Mariposa Mauritius (Oeste).',
+        vuelos: 5100, alojamiento: 5500, comidas: 1500, actividades: 1050, traslados: 850,
+        score: 4.4, climateLabel: 'Excelente (Seco)', climateType: 'good',
+        itinerary: 'Tellaro/Lerici (3n) → Lucca (2n) → Norte (5n) → Le Morne (7n) → Blue Bay (1n)',
+        tramos: '5–7 tramos · 45–53 h',
+        img: 'https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          { url: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=900&q=80', caption: 'Liguria y costa italiana' },
+          { url: 'https://images.unsplash.com/photo-1586861635167-e5223aadc9fe?auto=format&fit=crop&w=900&q=80', caption: 'Laguna turquesa de Mauricio' },
+          { url: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=900&q=80', caption: 'Estadía boutique frente al mar' }
+        ],
+        activities: {
+          playa: ['Navegación en catamarán por islas', 'Snorkel en arrecifes del norte y oeste', 'Descanso en playa de Le Morne'],
+          trekking: ['Ascenso guiado a Le Morne Brabant', 'Tierra de los 7 Colores (Chamarel)', 'Cascadas en Black River Gorges'],
+          cultura: ['Mercados locales de Port Louis', 'Casamiento en Lucca', 'Arquitectura colonial criolla'],
+          gastronomia: ['Gastronomía criolla e indo-mauriciana', 'Cena de mariscos en Grand Baie', 'Degustación de ron local']
+        },
+        hotelBreakdown: [
+          { stage: 'Liguria (Tellaro)', nights: 3, hotel: 'Locanda Miranda', range: '~$165/n (verif.)', subtotal: 495, url: 'https://www.google.com/travel/hotels?q=Locanda+Miranda+Tellaro+Italy' },
+          { stage: 'Lucca', nights: 2, hotel: 'Palazzo Dipinto', range: '~$240/n (verif.)', subtotal: 480, url: 'https://www.google.com/travel/hotels?q=Palazzo+Dipinto+Lucca+Italy' },
+          { stage: 'Mauricio Norte (Gama alta)', nights: 5, hotel: '20 Degrés Sud (vs Seapoint $250–320/n)', range: '$344–600/n (verif.)', subtotal: 1950, url: 'https://www.google.com/travel/hotels?q=20+Degres+Sud+Mauritius' },
+          { stage: 'Le Morne / Oeste (Gama alta)', nights: 7, hotel: 'LUX* Le Morne (vs La Mariposa $160–230/n)', range: '$401–590/n + tasa €3', subtotal: 2400, url: 'https://www.google.com/travel/hotels?q=LUX+Le+Morne+Mauritius' },
+          { stage: 'Blue Bay (cerca MRU)', nights: 1, hotel: 'Boutique cercano al aeropuerto', range: '~$175/n', subtotal: 175, url: 'https://www.google.com/travel/hotels?q=Blue+Bay+Mauritius+hotel' }
+        ],
+        pros: 'Menor fatiga aérea y solo +2 h de huso horario desde Italia. Con las alternativas accesibles queda muy competitiva (~USD 12.400).',
+        cons: 'Hoteles gama alta (20 Degrés Sud / LUX*) elevan el total a USD 14.000.'
+      },
+      {
+        id: 7, rank: 3, medal: '🥉',
+        routeKey: 'op7',
+        name: 'Hawái + Moorea',
+        tags: ['finalista', 'buen-clima'],
+        badge: 'Finalista #3 · Sin Italia',
+        nights: '18 noches', nightsNum: 18,
+        ritmo: 'Aventura + largo cierre de playa',
+        cost: 19500, accessibleCost: 15200,
+        accessibleNote: 'Baja a ~$15.200 reemplazando Sofitel Kia Ora ($850–1.360/n) por Cook’s Bay Hotel & Suites o Hotel Hibiscus en Moorea.',
+        vuelos: 5600, alojamiento: 10500, comidas: 1800, actividades: 1000, traslados: 600,
+        score: 4.1, climateLabel: 'Excelente + Ballenas', climateType: 'good',
+        itinerary: 'Oahu (2n) → Kauai (4n) → Honolulu (1n) → Moorea (9n) → Tahití (1n)',
+        tramos: '8–10 tramos · 49–60 h',
+        img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          { url: 'https://images.unsplash.com/photo-1505852679233-d9fd70aff56d?auto=format&fit=crop&w=900&q=80', caption: 'Costa de Na Pali (Kauai)' },
+          { url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80', caption: 'Laguna turquesa de Moorea' },
+          { url: 'https://images.unsplash.com/photo-1540202404-a2f29016b523?auto=format&fit=crop&w=900&q=80', caption: 'Bungalows frente al agua en Polinesia' }
+        ],
+        activities: {
+          playa: ['Snorkel con rayas en Moorea', 'Avistamiento de ballenas jorobadas', 'Kayak y paddleboard en la laguna'],
+          trekking: ['Costa de Na Pali (Kauai)', 'Waimea Canyon en auto y miradores', 'Mirador Belvedere en Moorea'],
+          cultura: ['Cultura polinesia y música local', 'Pueblos surferos de Oahu', 'Mercados artesanales en Papeete'],
+          gastronomia: ['Poke bowls frescos en Hawái', 'Poisson cru polinesio', 'Cenas frente a la laguna']
+        },
+        hotelBreakdown: [
+          { stage: 'Oahu / Honolulu', nights: 3, hotel: 'Boutique Waikiki / North Shore', range: '$260–340/n', subtotal: 900, url: 'https://www.google.com/travel/hotels?q=boutique+hotel+Oahu+Hawaii' },
+          { stage: 'Kauai', nights: 4, hotel: "Ko'a Kea Resort on Poipu Beach", range: '$470–690/n + $101 fee/valet', subtotal: 2400, url: 'https://www.google.com/travel/hotels?q=Koa+Kea+Resort+Poipu+Beach+Kauai' },
+          { stage: 'Moorea (Gama alta)', nights: 9, hotel: 'Sofitel Kia Ora (vs Cook’s Bay / Hibiscus)', range: '$850–1.360/n en sept', subtotal: 6900, url: 'https://www.google.com/travel/hotels?q=Sofitel+Kia+Ora+Moorea+Beach+Resort' },
+          { stage: 'Tahití (conexión)', nights: 1, hotel: 'Hotel cerca de PPT', range: '~$300/n', subtotal: 300, url: 'https://www.google.com/travel/hotels?q=hotel+near+Papeete+airport+Tahiti' }
+        ],
+        pros: 'Na Pali Coast + Moorea en temporada de ballenas sin cruzar el Atlántico.',
+        cons: 'Septiembre es mes pico en Moorea: Sofitel Kia Ora dispara el presupuesto a USD 19.500.'
+      },
+      {
+        id: 8, rank: 4, medal: '🌍',
+        routeKey: 'op8a',
+        name: 'Lucca + Hawái + Moorea (RTW)',
+        tags: ['finalista', 'con-italia', 'buen-clima'],
+        badge: 'Opción 8: Vuelta al Mundo (23n)',
+        isNew: true,
+        nights: '23 noches', nightsNum: 23,
+        ritmo: 'Intenso en vuelos / relajado en Moorea',
+        cost: 21200, accessibleCost: 16900,
+        accessibleNote: 'Baja a ~$16.900 reemplazando Sofitel Kia Ora por Cook’s Bay Hotel & Suites o Hotel Hibiscus en Moorea.',
+        vuelos: 7200, alojamiento: 10500, comidas: 1900, actividades: 1000, traslados: 600,
+        score: 3.8, climateLabel: 'Excelente (Multi-clima)', climateType: 'good',
+        itinerary: 'MVD → Lucca (5n) → Kauai (4n) → Oahu (2n) → Moorea (8n) → Regreso Ruta A (AKL → SCL) o Ruta B (LAX → SCL/GRU)',
+        tramos: '9 tramos · 62–64 h',
+        img: 'https://images.unsplash.com/photo-1505852679233-d9fd70aff56d?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          { url: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=900&q=80', caption: 'Liguria y Toscana (Lucca)' },
+          { url: 'https://images.unsplash.com/photo-1505852679233-d9fd70aff56d?auto=format&fit=crop&w=900&q=80', caption: 'Costa de Na Pali (Kauai)' },
+          { url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80', caption: 'Laguna de Moorea' }
+        ],
+        activities: {
+          playa: ['Snorkel con rayas y tiburones en Moorea', 'Temporada de ballenas jorobadas', 'Playas y surf en Kauai'],
+          trekking: ['Na Pali Coast y Waimea Canyon', 'Kayak en Wailua River', 'Mirador Belvedere en Moorea'],
+          cultura: ['Casamiento en Fattoria di Fubbiano (Lucca)', 'Vuelta al mundo en 3 continentes', 'Cultura polinesia y hawaiana'],
+          gastronomia: ['Cocina toscana y mariscos de Liguria', 'Poke bowls en Hawái', 'Gastronomía polinesia frente al mar']
+        },
+        hotelBreakdown: [
+          { stage: 'Liguria (Tellaro)', nights: 3, hotel: 'Locanda Miranda', range: '~$165/n (verif.)', subtotal: 495, url: 'https://www.google.com/travel/hotels?q=Locanda+Miranda+Tellaro+Italy' },
+          { stage: 'Lucca', nights: 2, hotel: 'Palazzo Dipinto', range: '~$240/n (verif.)', subtotal: 480, url: 'https://www.google.com/travel/hotels?q=Palazzo+Dipinto+Lucca+Italy' },
+          { stage: 'Kauai (Hawái)', nights: 4, hotel: "Ko'a Kea Resort on Poipu Beach", range: '$470–690/n + $101 fee/valet', subtotal: 2400, url: 'https://www.google.com/travel/hotels?q=Koa+Kea+Resort+Poipu+Beach+Kauai' },
+          { stage: 'Oahu / Tránsito', nights: 3, hotel: 'Boutique Honolulu / LAX', range: '~$275/n', subtotal: 825, url: 'https://www.google.com/travel/hotels?q=boutique+hotel+Honolulu+Hawaii' },
+          { stage: 'Moorea (Gama alta)', nights: 8, hotel: 'Sofitel Kia Ora (vs Cook’s Bay / Hibiscus)', range: '$850–1.360/n en sept', subtotal: 6300, url: 'https://www.google.com/travel/hotels?q=Sofitel+Kia+Ora+Moorea+Beach+Resort' }
+        ],
+        pros: 'El viaje soñado completo: casamiento en Lucca + Na Pali Coast + ballenas en Moorea.',
+        cons: 'Mayor costo verificado (USD 21.200 con Sofitel) y fatiga aérea por múltiples husos horarios.'
+      },
+      {
+        id: 5, rank: 5, medal: '5°',
+        routeKey: 'op5',
+        name: 'Sri Lanka + Maldivas',
+        tags: ['con-italia'],
+        badge: 'Alternativa',
+        nights: '17 noches', nightsNum: 17,
+        ritmo: 'Aventura intensa + relax total',
+        cost: 13800, accessibleCost: 13800,
+        vuelos: 5400, alojamiento: 5100, comidas: 1200, actividades: 1250, traslados: 850,
+        score: 3.9, climateLabel: 'Riesgo Medio (Monzón)', climateType: 'warn',
+        itinerary: 'Lucca (2n) → Sigiriya (3n) → Ella (3n) → Safari (2n) → Maldivas (6n) → Conexión (1n)',
+        tramos: '7–9 tramos · 48–58 h',
+        img: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          { url: 'https://images.unsplash.com/photo-1586613835341-78c143aef52c?auto=format&fit=crop&w=900&q=80', caption: 'Plantaciones de té en Ella' },
+          { url: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=900&q=80', caption: 'Bungalow sobre el agua en Maldivas' }
+        ],
+        activities: {
+          playa: ['Snorkel en arrecifes de Maldivas', 'Descanso en bungalow sobre el agua'],
+          trekking: ['Ascenso a Sigiriya Lion Rock', 'Little Adam’s Peak en Ella', 'Safari fotográfico de fauna'],
+          cultura: ['Templos de Dambulla', 'Tren panorámico por Ella', 'Casamiento en Lucca'],
+          gastronomia: ['Curry tradicional ceilandés', 'Clase de cocina de Sri Lanka']
+        },
+        hotelBreakdown: [
+          { stage: 'Lucca', nights: 2, hotel: 'Palazzo Dipinto', range: '~$240/n', subtotal: 480, url: 'https://www.google.com/travel/hotels?q=Palazzo+Dipinto+Lucca+Italy' },
+          { stage: 'Sri Lanka', nights: 8, hotel: 'Eco-lodges integrados a la selva', range: '$190–270/n', subtotal: 1820, url: 'https://www.google.com/travel/hotels?q=boutique+eco+lodge+Sigiriya+Ella+Sri+Lanka' },
+          { stage: 'Maldivas', nights: 6, hotel: 'Water bungalow boutique', range: '$420–560/n', subtotal: 2800, url: 'https://www.google.com/travel/hotels?q=boutique+resort+Maldives+overwater' }
+        ],
+        pros: 'Contraste brutal entre safaris, montañas de té y bungalow en Maldivas.',
+        cons: 'Riesgo de lluvias intermitentes en septiembre por monzón del suroeste.'
+      },
+      {
+        id: 6, rank: 6, medal: '6°',
+        routeKey: 'op6',
+        name: 'Japón + Indonesia',
+        tags: ['con-italia'],
+        badge: 'Alternativa',
+        nights: '17 noches', nightsNum: 17,
+        ritmo: 'Exigente en vuelos y ciudades',
+        cost: 15100, accessibleCost: 15100,
+        vuelos: 6300, alojamiento: 5100, comidas: 1700, actividades: 1150, traslados: 850,
+        score: 3.7, climateLabel: 'Húmedo / Tifones', climateType: 'warn',
+        itinerary: 'Lucca (2n) → Tokio (3n) → Kioto (3n) → Ubud (5n) → Gili Air (3n) → Sur Bali (1n)',
+        tramos: '7–9 tramos · 59–69 h',
+        img: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          { url: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=900&q=80', caption: 'Arquitectura y luces de Tokio' },
+          { url: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=900&q=80', caption: 'Templos y jardines en Kioto' }
+        ],
+        activities: {
+          playa: ['Snorkel en Gili Air', 'Relax en piscina privada en Bali'],
+          trekking: ['Bosque de bambú de Arashiyama', 'Arrozales y cascadas en Ubud'],
+          cultura: ['Ceremonia del té en Kioto', 'Estadía en ryokan tradicional'],
+          gastronomia: ['Izakayas y ramen artesanal', 'Cena kaiseki en ryokan']
+        },
+        hotelBreakdown: [
+          { stage: 'Lucca', nights: 2, hotel: 'Palazzo Dipinto', range: '~$240/n', subtotal: 480, url: 'https://www.google.com/travel/hotels?q=Palazzo+Dipinto+Lucca+Italy' },
+          { stage: 'Tokio + Kioto', nights: 6, hotel: 'Boutique Tokio + Ryokan Kioto', range: '$320–490/n', subtotal: 2420, url: 'https://www.google.com/travel/hotels?q=luxury+ryokan+Kyoto' },
+          { stage: 'Ubud + Gili Air', nights: 8, hotel: 'The Udaya & Slow Villas', range: '~$228/n prom.', subtotal: 2200, url: 'https://www.google.com/travel/hotels?q=The+Udaya+Resorts+and+Spa+Ubud' }
+        ],
+        pros: 'Arquitectura japonesa, jardines y gastronomía de primer nivel.',
+        cons: 'Demasiadas horas de vuelo acumuladas y calor húmedo en septiembre.'
+      },
+      {
+        id: 3, rank: 7, medal: '7°',
+        routeKey: 'op3',
+        name: 'Singapur + Vietnam + Indonesia',
+        tags: ['con-italia'],
+        badge: 'Descartable',
+        nights: '17 noches', nightsNum: 17,
+        ritmo: 'Muy movido (muchos traslados)',
+        cost: 13200, accessibleCost: 13200,
+        vuelos: 5600, alojamiento: 4100, comidas: 1400, actividades: 1200, traslados: 900,
+        score: 3.2, climateLabel: 'Riesgo Medio-Alto', climateType: 'bad',
+        itinerary: 'Lucca (2n) → Singapur (2n) → Hanoi/Ninh Binh (4n) → Ubud (5n) → Gili Air (3n) → Aeropuerto (1n)',
+        tramos: '7–10 tramos · 56–66 h',
+        img: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          { url: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=900&q=80', caption: 'Arquitectura en Singapur' }
+        ],
+        activities: {
+          playa: ['Snorkel en Gili Air'],
+          trekking: ['Paisajes kársticos en Ninh Binh'],
+          cultura: ['Mercados de Hanoi', 'Barrios históricos de Singapur'],
+          gastronomia: ['Hawker centers de Singapur', 'Cocina vietnamita callejera']
+        },
+        hotelBreakdown: [
+          { stage: 'Lucca + Singapur', nights: 4, hotel: 'Boutique centro histórico / Marina', range: '$240–320/n', subtotal: 1120, url: 'https://www.google.com/travel/hotels?q=boutique+hotel+Singapore' },
+          { stage: 'Hanoi / Ninh Binh', nights: 4, hotel: 'Eco-lodge Ninh Binh', range: '$150–210/n', subtotal: 720, url: 'https://www.google.com/travel/hotels?q=boutique+hotel+Ninh+Binh+Vietnam' },
+          { stage: 'Ubud + Gili Air', nights: 8, hotel: 'The Udaya & Slow Villas', range: '~$228/n prom.', subtotal: 2260, url: 'https://www.google.com/travel/hotels?q=The+Udaya+Resorts+and+Spa+Ubud' }
+        ],
+        pros: 'Gran variedad urbana, rural y de playa.',
+        cons: 'Demasiados vuelos internos y riesgo de lluvias/tifones en el norte de Vietnam.'
+      },
+      {
+        id: 4, rank: 8, medal: '8°',
+        routeKey: 'op4',
+        name: 'Tailandia + Camboya + Indonesia',
+        tags: ['con-italia'],
+        badge: 'Descartable (Clima)',
+        nights: '17 noches', nightsNum: 17,
+        ritmo: 'Muy movido (4 países)',
+        cost: 12900, accessibleCost: 12900,
+        vuelos: 5400, alojamiento: 4000, comidas: 1350, actividades: 1200, traslados: 950,
+        score: 2.9, climateLabel: 'Pico de Lluvias', climateType: 'bad',
+        itinerary: 'Lucca (2n) → Bangkok (3n) → Siem Reap (3n) → Ubud (5n) → Gili Air (3n) → Aeropuerto (1n)',
+        tramos: '8–10 tramos · 55–65 h',
+        img: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=900&q=80',
+        gallery: [
+          { url: 'https://images.unsplash.com/photo-1508009603885-50cf7c579365?auto=format&fit=crop&w=900&q=80', caption: 'Templos en Bangkok' }
+        ],
+        activities: {
+          playa: ['Snorkel en Gili Air'],
+          trekking: ['Recorrido por templos de Angkor Wat'],
+          cultura: ['Palacios de Bangkok', 'Templos jemeres en Camboya'],
+          gastronomia: ['Clase de cocina tailandesa', 'Street food nocturno']
+        },
+        hotelBreakdown: [
+          { stage: 'Lucca', nights: 2, hotel: 'Palazzo Dipinto', range: '~$240/n', subtotal: 480, url: 'https://www.google.com/travel/hotels?q=Palazzo+Dipinto+Lucca+Italy' },
+          { stage: 'Bangkok + Siem Reap', nights: 6, hotel: 'Boutique hotel urbano / jardín', range: '$180–250/n', subtotal: 1260, url: 'https://www.google.com/travel/hotels?q=boutique+hotel+Siem+Reap' },
+          { stage: 'Ubud + Gili Air', nights: 8, hotel: 'The Udaya & Slow Villas', range: '~$228/n prom.', subtotal: 2260, url: 'https://www.google.com/travel/hotels?q=The+Udaya+Resorts+and+Spa+Ubud' }
+        ],
+        pros: 'Angkor Wat y gastronomía tailandesa.',
+        cons: 'Septiembre es el pico de monzón en Bangkok y Siem Reap.'
+      }
+    ];
+
+    // ============================================================
+    // 2. HOTELES BOUTIQUE (VERIFICADOS + NUEVAS ACCESIBLES)
+    // ============================================================
+    const hotelsData = [
+      { name: 'Locanda Miranda', dest: 'Liguria / Lucca', price: '$150–180/n', tag: 'Verificado', note: 'Pueblo caminable en Tellaro, excelente restaurante y acceso a calas públicas.', url: 'https://www.google.com/travel/hotels?q=Locanda+Miranda+Tellaro+Italy', img: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Hotel del Golfo', dest: 'Liguria / Lucca', price: '$220–280/n', tag: 'Referencia', note: 'En Lerici, frente al Golfo dei Poeti y a 1 h de Lucca.', url: 'https://www.google.com/travel/hotels?q=Hotel+del+Golfo+Lerici+Italy', img: 'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Palazzo Dipinto', dest: 'Liguria / Lucca', price: '$168–316/n', tag: 'Sitio oficial', note: 'Classic ~$221, Deluxe ~$316+. En el centro histórico de Lucca.', url: 'https://www.palazzodipinto.com/en/', img: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Hotel Ilaria', dest: 'Liguria / Lucca', price: '$200–260/n', tag: 'Referencia', note: 'Muy buena ubicación dentro de las murallas de Lucca.', url: 'https://www.google.com/travel/hotels?q=Hotel+Ilaria+Lucca+Italy', img: 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?auto=format&fit=crop&w=800&q=80' },
+      { name: 'The Udaya Resorts & Spa', dest: 'Ubud', price: '$228/n prom. sept', tag: 'Sitio oficial', note: 'Septiembre es su mes más caro (+18%), pero mantiene gran relación calidad/precio.', url: 'https://theudayaresort.com/', img: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Bisma Eight', dest: 'Ubud', price: '$280–360/n', tag: 'Referencia', note: 'Boutique moderno con piscina infinita y excelente gastronomía.', url: 'https://www.google.com/travel/hotels?q=Bisma+Eight+Ubud+Bali', img: 'https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Slow Private Pool Villas', dest: 'Gili Air', price: '$110–280/n', tag: 'Verificado', note: 'Desde $110–130 en bajas hasta $220–280 en temporada alta. Piscina privada.', url: 'https://www.google.com/travel/hotels?q=Slow+Private+Pool+Villas+Gili+Air', img: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80' },
+      { name: "Ko'a Kea Resort on Poipu Beach", dest: 'Kauai', price: '$470–690/n', tag: 'Sitio oficial', note: 'Punto medio oceanfront. Sumar +$59.36/noche resort fee + $41.88 valet parking (~$101/n extra).', url: 'https://www.koakea.com/', img: 'https://images.unsplash.com/photo-1505852679233-d9fd70aff56d?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Halepuna Waikiki by Halekulani', dest: 'Oahu / Hawái', price: 'Punto medio', tag: 'Sitio oficial', note: 'Boutique hermano de Halekulani con piscina infinity y servicio cercano.', url: 'https://www.halepuna.com/', img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Prince Waikiki', dest: 'Oahu / Hawái', price: 'Punto medio', tag: 'Sitio oficial', note: 'Frente al mar con habitaciones orientadas al océano y equilibrio de tarifas.', url: 'https://www.princewaikiki.com/', img: 'https://images.unsplash.com/photo-1540202404-a2f29016b523?auto=format&fit=crop&w=800&q=80' },
+      { name: 'The Surfjack Hotel & Swim Club', dest: 'Oahu / Hawái', price: 'Punto medio', tag: 'Sitio oficial', note: 'Identidad local y enfoque boutique relajado en Waikiki.', url: 'https://surfjack.com/', img: 'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=800&q=80' },
+      { name: 'The Royal Hawaiian', dest: 'Oahu / Hawái', price: 'Ícono', tag: 'Sitio oficial', note: 'Clásico frente al mar en Waikiki para quienes buscan historia.', url: 'https://www.royal-hawaiian.com/', img: 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Halekulani', dest: 'Oahu / Hawái', price: 'Ultra-lujo', tag: 'Sitio oficial', note: 'Referencia clásica de lujo en Waikiki.', url: 'https://www.halekulani.com/', img: 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Sofitel Kia Ora Moorea', dest: 'Moorea', price: '$850–1.360/n', tag: 'Verificado gama alta', note: 'Mes pico en septiembre: dispara el presupuesto si se toman 8–9 noches.', url: 'https://www.google.com/travel/hotels?q=Sofitel+Kia+Ora+Moorea+Beach+Resort', img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80' },
+      { name: "Cook's Bay Hotel & Suites", dest: 'Moorea', price: '$260–350/n', tag: 'Alternativa accesible', isAccessible: true, note: 'Boutique moderna con pileta frente a la bahía. Ahorra más de USD 4.000 frente a Sofitel.', url: 'https://www.google.com/travel/hotels?q=Cooks+Bay+Hotel+and+Suites+Moorea', img: 'https://images.unsplash.com/photo-1540202404-a2f29016b523?auto=format&fit=crop&w=800&q=80' },
+      { name: 'Hotel Hibiscus', dest: 'Moorea', price: '$190–270/n', tag: 'Alternativa accesible', isAccessible: true, note: 'Boutique frente a la laguna y playa en Haapiti, ambiente relajado y excelente ubicación.', url: 'https://www.google.com/travel/hotels?q=Hotel+Hibiscus+Moorea', img: 'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=800&q=80' }
+    ];
+
+    // ============================================================
+    // 3. FLIGHT ROUTES DATA (PARA MAPA D3.JS + TABLA)
+    // ============================================================
+    const airportCoords = {
+      MVD: [-56.03, -34.84], GRU: [-46.47, -23.43], SCL: [-70.79, -33.39], LIM: [-77.11, -12.02],
+      LAX: [-118.41, 33.94], HNL: [-157.92, 21.32], LIH: [-159.34, 21.98], PPT: [-149.61, -17.56],
+      AKL: [174.79, -37.01], MAD: [-3.57, 40.47], MXP: [8.73, 45.63], FCO: [12.24, 41.80],
+      DOH: [51.61, 25.27], IST: [28.75, 41.28], DPS: [115.17, -8.75], MRU: [57.68, -20.43],
+      CMB: [79.88, 7.18], MLE: [73.53, 4.19], NRT: [140.39, 35.77], SIN: [103.99, 1.36],
+      HAN: [105.81, 21.22], BKK: [100.75, 13.69], SAI: [103.81, 13.41], DXB: [55.36, 25.25]
+    };
+
+    const flightRoutes = {
+      op8a: {
+        title: 'Opción 8A — Lucca + Hawái + Moorea (vía Auckland)',
+        subtitle: '9 tramos · Regreso por Oceanía ideal para LATAM Pass Platinum',
+        totalHours: '~64,1 h de vuelo',
+        segments: [
+          { n: 1, from: 'MVD', to: 'GRU', label: 'Montevideo – São Paulo', carrier: 'LATAM o GOL', hours: '2,7', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 2, from: 'GRU', to: 'MXP', label: 'São Paulo – Milán', carrier: 'LATAM, directo', hours: '11,5', status: 'Ruta verificada', miles: true, type: 'miles' },
+          { n: 3, from: 'FCO', to: 'LAX', label: 'Roma – Los Ángeles', carrier: 'ITA Airways, directo', hours: '12,8', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 4, from: 'LAX', to: 'LIH', label: 'Los Ángeles – Kauai', carrier: 'United / Hawaiian', hours: '6,0', status: 'Por confirmar', miles: false, type: 'outbound' },
+          { n: 5, from: 'LIH', to: 'HNL', label: 'Kauai – Honolulu', carrier: 'Hawaiian Airlines', hours: '0,6', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 6, from: 'HNL', to: 'PPT', label: 'Honolulu – Tahití', carrier: 'Hawaiian (mar o sáb)', hours: '6,0', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 7, from: 'PPT', to: 'AKL', label: 'Tahití – Auckland', carrier: 'Air NZ / Air Tahiti Nui', hours: '5,7', status: 'Por confirmar', miles: false, type: 'return' },
+          { n: 8, from: 'AKL', to: 'SCL', label: 'Auckland – Santiago', carrier: 'LATAM, directo', hours: '11,1', status: 'Ruta verificada', miles: false, type: 'return' },
+          { n: 9, from: 'SCL', to: 'MVD', label: 'Santiago – Montevideo', carrier: 'LATAM, directo', hours: '2,2', status: 'Ruta verificada', miles: false, type: 'return' }
+        ]
+      },
+      op8b: {
+        title: 'Opción 8B — Lucca + Hawái + Moorea (vía Los Ángeles)',
+        subtitle: '9 tramos · Vuelta al mundo regresando por Norteamérica',
+        totalHours: '~62,6 h de vuelo',
+        segments: [
+          { n: 1, from: 'MVD', to: 'GRU', label: 'Montevideo – São Paulo', carrier: 'LATAM o GOL', hours: '2,7', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 2, from: 'GRU', to: 'MXP', label: 'São Paulo – Milán', carrier: 'LATAM, directo', hours: '11,5', status: 'Ruta verificada', miles: true, type: 'miles' },
+          { n: 3, from: 'FCO', to: 'LAX', label: 'Roma – Los Ángeles', carrier: 'ITA Airways, directo', hours: '12,8', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 4, from: 'LAX', to: 'LIH', label: 'Los Ángeles – Kauai', carrier: 'Por definir', hours: '6,0', status: 'Por confirmar', miles: false, type: 'outbound' },
+          { n: 5, from: 'LIH', to: 'HNL', label: 'Kauai – Honolulu', carrier: 'Hawaiian Airlines', hours: '0,6', status: 'Por confirmar', miles: false, type: 'outbound' },
+          { n: 6, from: 'HNL', to: 'PPT', label: 'Honolulu – Tahití', carrier: 'Hawaiian (mar o sáb)', hours: '6,0', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 7, from: 'PPT', to: 'LAX', label: 'Tahití – Los Ángeles', carrier: 'Air Tahiti Nui u otra', hours: '8,3', status: 'Por confirmar', miles: false, type: 'return' },
+          { n: 8, from: 'LAX', to: 'GRU', label: 'Los Ángeles – São Paulo', carrier: 'LATAM', hours: '12,0', status: 'Por confirmar', miles: false, type: 'return' },
+          { n: 9, from: 'GRU', to: 'MVD', label: 'São Paulo – Montevideo', carrier: 'LATAM o GOL', hours: '2,7', status: 'Ruta verificada', miles: false, type: 'return' }
+        ]
+      },
+      op1: {
+        title: 'Opción 1 — Italia + Indonesia',
+        subtitle: '6 tramos principales · Clima seco ideal en septiembre',
+        totalHours: '~56,5 h de vuelo',
+        segments: [
+          { n: 1, from: 'MVD', to: 'GRU', label: 'Montevideo – São Paulo', carrier: 'LATAM', hours: '2,7', status: 'Ruta verificada', miles: true, type: 'miles' },
+          { n: 2, from: 'GRU', to: 'FCO', label: 'São Paulo – Roma', carrier: 'LATAM / ITA Airways', hours: '11,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 3, from: 'FCO', to: 'DOH', label: 'Roma – Doha', carrier: 'Qatar Airways', hours: '5,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 4, from: 'DOH', to: 'DPS', label: 'Doha – Bali (Denpasar)', carrier: 'Qatar Airways', hours: '9,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 5, from: 'DPS', to: 'DOH', label: 'Bali – Doha', carrier: 'Qatar Airways', hours: '9,8', status: 'Ruta verificada', miles: false, type: 'return' },
+          { n: 6, from: 'DOH', to: 'GRU', label: 'Doha – São Paulo – MVD', carrier: 'Qatar + LATAM', hours: '17,5', status: 'Por confirmar', miles: false, type: 'return' }
+        ]
+      },
+      op2: {
+        title: 'Opción 2 — Italia + Mauricio',
+        subtitle: '6 tramos · Menor cambio horario (+2 h desde Italia)',
+        totalHours: '~48,5 h de vuelo',
+        segments: [
+          { n: 1, from: 'MVD', to: 'MAD', label: 'Montevideo – Madrid', carrier: 'Iberia', hours: '12,0', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 2, from: 'MAD', to: 'FCO', label: 'Madrid – Roma', carrier: 'Iberia / ITA', hours: '2,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 3, from: 'FCO', to: 'DXB', label: 'Roma – Dubái', carrier: 'Emirates', hours: '6,0', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 4, from: 'DXB', to: 'MRU', label: 'Dubái – Mauricio', carrier: 'Emirates / Air Mauritius', hours: '6,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 5, from: 'MRU', to: 'IST', label: 'Mauricio – Estambul', carrier: 'Turkish Airlines', hours: '9,5', status: 'Ruta verificada', miles: false, type: 'return' },
+          { n: 6, from: 'IST', to: 'GRU', label: 'Estambul – São Paulo – MVD', carrier: 'Turkish + LATAM', hours: '15,5', status: 'Por confirmar', miles: true, type: 'miles' }
+        ]
+      },
+      op7: {
+        title: 'Opción 7 — Hawái + Moorea (sin Italia)',
+        subtitle: '7 tramos · Enfoque Pacífico puro con avistaje de ballenas',
+        totalHours: '~46,5 h de vuelo',
+        segments: [
+          { n: 1, from: 'MVD', to: 'LIM', label: 'Montevideo – Lima', carrier: 'LATAM', hours: '4,8', status: 'Ruta verificada', miles: true, type: 'miles' },
+          { n: 2, from: 'LIM', to: 'LAX', label: 'Lima – Los Ángeles', carrier: 'LATAM', hours: '8,8', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 3, from: 'LAX', to: 'LIH', label: 'Los Ángeles – Kauai', carrier: 'United / Hawaiian', hours: '6,0', status: 'Por confirmar', miles: false, type: 'outbound' },
+          { n: 4, from: 'LIH', to: 'HNL', label: 'Kauai – Honolulu', carrier: 'Hawaiian Airlines', hours: '0,6', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 5, from: 'HNL', to: 'PPT', label: 'Honolulu – Tahití', carrier: 'Hawaiian (mar o sáb)', hours: '6,0', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 6, from: 'PPT', to: 'AKL', label: 'Tahití – Auckland', carrier: 'Air NZ / Air Tahiti Nui', hours: '5,7', status: 'Por confirmar', miles: false, type: 'return' },
+          { n: 7, from: 'AKL', to: 'SCL', label: 'Auckland – Santiago – MVD', carrier: 'LATAM', hours: '13,3', status: 'Ruta verificada', miles: false, type: 'return' }
+        ]
+      },
+      op5: {
+        title: 'Opción 5 — Sri Lanka + Maldivas',
+        subtitle: '6 tramos · Aventura en selva + bungalow sobre el agua',
+        totalHours: '~50,5 h de vuelo',
+        segments: [
+          { n: 1, from: 'MVD', to: 'GRU', label: 'Montevideo – São Paulo', carrier: 'LATAM', hours: '2,7', status: 'Ruta verificada', miles: true, type: 'miles' },
+          { n: 2, from: 'GRU', to: 'FCO', label: 'São Paulo – Roma', carrier: 'LATAM / ITA', hours: '11,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 3, from: 'FCO', to: 'CMB', label: 'Roma – Colombo', carrier: 'Vía Doha / Dubái', hours: '11,0', status: 'Por confirmar', miles: false, type: 'outbound' },
+          { n: 4, from: 'CMB', to: 'MLE', label: 'Colombo – Malé', carrier: 'SriLankan Airlines', hours: '1,3', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 5, from: 'MLE', to: 'DOH', label: 'Malé – Doha', carrier: 'Qatar Airways', hours: '5,0', status: 'Ruta verificada', miles: false, type: 'return' },
+          { n: 6, from: 'DOH', to: 'GRU', label: 'Doha – São Paulo – MVD', carrier: 'Qatar + LATAM', hours: '17,5', status: 'Por confirmar', miles: false, type: 'return' }
+        ]
+      },
+      op6: {
+        title: 'Opción 6 — Japón + Indonesia',
+        subtitle: '6 tramos · Ruta muy larga y exigente',
+        totalHours: '~61,5 h de vuelo',
+        segments: [
+          { n: 1, from: 'MVD', to: 'GRU', label: 'Montevideo – São Paulo', carrier: 'LATAM', hours: '2,7', status: 'Ruta verificada', miles: true, type: 'miles' },
+          { n: 2, from: 'GRU', to: 'FCO', label: 'São Paulo – Roma', carrier: 'LATAM', hours: '11,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 3, from: 'FCO', to: 'NRT', label: 'Roma – Tokio', carrier: 'ITA Airways', hours: '12,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 4, from: 'NRT', to: 'DPS', label: 'Tokio – Bali', carrier: 'Garuda Indonesia', hours: '7,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 5, from: 'DPS', to: 'DOH', label: 'Bali – Doha', carrier: 'Qatar Airways', hours: '9,8', status: 'Ruta verificada', miles: false, type: 'return' },
+          { n: 6, from: 'DOH', to: 'GRU', label: 'Doha – São Paulo – MVD', carrier: 'Qatar + LATAM', hours: '17,5', status: 'Por confirmar', miles: false, type: 'return' }
+        ]
+      },
+      op3: {
+        title: 'Opción 3 — Singapur + Vietnam + Indonesia',
+        subtitle: '7 tramos · Demasiados vuelos internos',
+        totalHours: '~58,0 h de vuelo',
+        segments: [
+          { n: 1, from: 'MVD', to: 'GRU', label: 'Montevideo – São Paulo', carrier: 'LATAM', hours: '2,7', status: 'Ruta verificada', miles: true, type: 'miles' },
+          { n: 2, from: 'GRU', to: 'FCO', label: 'São Paulo – Roma', carrier: 'LATAM', hours: '11,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 3, from: 'FCO', to: 'SIN', label: 'Roma – Singapur', carrier: 'Singapore Airlines', hours: '12,0', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 4, from: 'SIN', to: 'HAN', label: 'Singapur – Hanoi', carrier: 'Singapore Airlines', hours: '3,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 5, from: 'HAN', to: 'DPS', label: 'Hanoi – Bali', carrier: 'Vietjet / Vietnam Air', hours: '4,5', status: 'Por confirmar', miles: false, type: 'outbound' },
+          { n: 6, from: 'DPS', to: 'DOH', label: 'Bali – Doha', carrier: 'Qatar Airways', hours: '9,8', status: 'Ruta verificada', miles: false, type: 'return' },
+          { n: 7, from: 'DOH', to: 'GRU', label: 'Doha – São Paulo – MVD', carrier: 'Qatar + LATAM', hours: '17,5', status: 'Por confirmar', miles: false, type: 'return' }
+        ]
+      },
+      op4: {
+        title: 'Opción 4 — Tailandia + Camboya + Indonesia',
+        subtitle: '7 tramos · Pico de lluvias en septiembre',
+        totalHours: '~57,0 h de vuelo',
+        segments: [
+          { n: 1, from: 'MVD', to: 'GRU', label: 'Montevideo – São Paulo', carrier: 'LATAM', hours: '2,7', status: 'Ruta verificada', miles: true, type: 'miles' },
+          { n: 2, from: 'GRU', to: 'FCO', label: 'São Paulo – Roma', carrier: 'LATAM', hours: '11,5', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 3, from: 'FCO', to: 'BKK', label: 'Roma – Bangkok', carrier: 'Vía Doha / Estambul', hours: '11,5', status: 'Por confirmar', miles: false, type: 'outbound' },
+          { n: 4, from: 'BKK', to: 'SAI', label: 'Bangkok – Siem Reap', carrier: 'Bangkok Airways', hours: '1,2', status: 'Ruta verificada', miles: false, type: 'outbound' },
+          { n: 5, from: 'SAI', to: 'DPS', label: 'Siem Reap – Bali', carrier: 'Vía Singapur / KUL', hours: '5,0', status: 'Por confirmar', miles: false, type: 'outbound' },
+          { n: 6, from: 'DPS', to: 'DOH', label: 'Bali – Doha', carrier: 'Qatar Airways', hours: '9,8', status: 'Ruta verificada', miles: false, type: 'return' },
+          { n: 7, from: 'DOH', to: 'GRU', label: 'Doha – São Paulo – MVD', carrier: 'Qatar + LATAM', hours: '17,5', status: 'Por confirmar', miles: false, type: 'return' }
+        ]
+      }
+    };
+
+    // ============================================================
+    // 4. INITIALIZATION & NAVIGATION
+    // ============================================================
+    let comparisonChartInstance = null;
+    let worldGeoData = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setupTabs();
+      renderSummaryTable();
+      renderComparisonChart();
+      renderOptionsGrid('all');
+      renderHotelsGrid('all');
+      setupFilters();
+      setupWhatsappCopy();
+      initWorldMap();
+    });
+
+    function setupTabs() {
+      const btns = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.section-panel');
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          btns.forEach(b => b.classList.remove('active'));
+          panels.forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + target).classList.add('active');
+          if (target === 'vuelos') {
+            setTimeout(() => drawFlightRoute(currentRouteKey), 50);
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function jumpToFlightMap(routeKey) {
+      closeOptionDrawer();
+      const tabBtn = document.querySelector('.tab-btn[data-tab="vuelos"]');
+      tabBtn.click();
+      setTimeout(() => {
+        selectRoutePill(routeKey);
+      }, 100);
+    }
+
+    // ============================================================
+    // 5. CHART.JS COMPARISON
+    // ============================================================
+    function renderComparisonChart() {
+      const ctx = document.getElementById('comparisonChart').getContext('2d');
+      const ordered = [...optionsData].sort((a, b) => b.score - a.score);
+      comparisonChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ordered.map(o => o.name.replace(' (RTW)', '')),
+          datasets: [
+            {
+              label: 'Costo Verificado (USD)',
+              data: ordered.map(o => o.cost),
+              backgroundColor: 'rgba(180, 83, 9, 0.85)',
+              borderRadius: 6,
+              yAxisID: 'y',
+            },
+            {
+              label: 'Con Boutique Accesibles (USD)',
+              data: ordered.map(o => o.accessibleCost),
+              backgroundColor: 'rgba(47, 93, 80, 0.85)',
+              borderRadius: 6,
+              yAxisID: 'y',
+            },
+            {
+              label: 'Score (1–5)',
+              data: ordered.map(o => o.score),
+              type: 'line',
+              borderColor: '#1D4ED8',
+              backgroundColor: '#1D4ED8',
+              borderWidth: 2.5,
+              pointRadius: 5,
+              yAxisID: 'y1',
+              tension: 0.25
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            y: {
+              type: 'linear', position: 'left', beginAtZero: true, max: 24000,
+              ticks: { callback: v => '$' + (v / 1000) + 'k' }
+            },
+            y1: {
+              type: 'linear', position: 'right', min: 2, max: 5,
+              grid: { drawOnChartArea: false },
+              ticks: { stepSize: 0.5 }
+            }
+          }
+        }
+      });
+    }
+
+    // ============================================================
+    // 6. SORTABLE SUMMARY TABLE
+    // ============================================================
+    let sortState = { key: 'score', dir: 'desc' };
+    function renderSummaryTable() {
+      const tbody = document.getElementById('summaryTbody');
+      const sorted = [...optionsData].sort((a, b) => {
+        const va = a[sortState.key], vb = b[sortState.key];
+        if (typeof va === 'string') return sortState.dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+        return sortState.dir === 'asc' ? va - vb : vb - va;
+      });
+      tbody.innerHTML = sorted.map(o => `
+        <tr onclick="openOptionDrawer(${o.id})" class="hover:bg-linen/70 cursor-pointer transition">
+          <td class="px-4 py-3 font-semibold text-charcoal">${o.medal} ${o.name}</td>
+          <td class="px-4 py-3 text-center text-muted">${o.nightsNum}n</td>
+          <td class="px-4 py-3 text-right text-muted">$${o.vuelos.toLocaleString('es-UY')}</td>
+          <td class="px-4 py-3 text-right text-muted">$${o.alojamiento.toLocaleString('es-UY')}</td>
+          <td class="px-4 py-3 text-right font-bold text-terracotta">$${o.cost.toLocaleString('es-UY')}</td>
+          <td class="px-4 py-3 text-right font-bold text-sage">${o.accessibleCost < o.cost ? '~$' + o.accessibleCost.toLocaleString('es-UY') : '—'}</td>
+          <td class="px-4 py-3 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-latam">${o.score.toFixed(1)}</span></td>
+        </tr>
+      `).join('');
+    }
+    document.querySelectorAll('#summaryTable th[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const key = th.dataset.sort;
+        sortState = { key, dir: sortState.key === key && sortState.dir === 'desc' ? 'asc' : 'desc' };
+        renderSummaryTable();
+      });
+    });
+
+    // ============================================================
+    // 7. OPTIONS GRID
+    // ============================================================
+    function renderOptionsGrid(filter) {
+      const grid = document.getElementById('optionsGrid');
+      const items = filter === 'all' ? optionsData : optionsData.filter(o => o.tags.includes(filter));
+      grid.innerHTML = items.map(o => `
+        <div onclick="openOptionDrawer(${o.id})" class="card-lift cursor-pointer bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="relative h-48 overflow-hidden bg-stone-200">
+            <img src="${o.img}" onerror="this.src='https://placehold.co/900x400/1C1917/FAF8F5?text=${encodeURIComponent(o.name)}'" alt="${o.name}" class="w-full h-full object-cover" />
+            <div class="absolute top-3 left-3 flex gap-1.5">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-charcoal/85 text-white backdrop-blur-sm">${o.medal} ${o.badge}</span>
+            </div>
+            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-bold bg-white/95 text-latam shadow-sm">${o.score.toFixed(1)} / 5</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col">
+            <h3 class="font-serif text-xl font-semibold text-charcoal">${o.name}</h3>
+            <p class="text-xs text-muted mt-1">${o.itinerary}</p>
+            <div class="mt-4 flex flex-wrap items-baseline gap-2">
+              <span class="text-2xl font-bold text-charcoal">USD ${o.cost.toLocaleString('es-UY')}</span>
+              <span class="text-xs text-muted">verif.</span>
+              ${o.accessibleCost < o.cost ? `<span class="text-xs font-semibold text-sage bg-sage/10 px-2 py-0.5 rounded-full">~$${o.accessibleCost.toLocaleString('es-UY')} accesibles</span>` : ''}
+            </div>
+            <div class="mt-3 pt-3 border-t border-stone-100 flex items-center justify-between text-xs text-muted mt-auto">
+              <span><strong class="text-charcoal">Clima:</strong> ${o.climateLabel}</span>
+              <span class="font-semibold text-terracotta">Ver dossier →</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ============================================================
+    // 8. HOTELS GRID (VERIFICADOS + ALTERNATIVAS ACCESIBLES)
+    // ============================================================
+    function renderHotelsGrid(filter) {
+      const grid = document.getElementById('hotelsGrid');
+      let items = hotelsData;
+      if (filter === 'accessible') items = hotelsData.filter(h => h.isAccessible);
+      else if (filter !== 'all') items = hotelsData.filter(h => h.dest === filter);
+
+      grid.innerHTML = items.map(h => `
+        <div class="card-lift bg-white rounded-2xl border ${h.isAccessible ? 'border-sage ring-1 ring-sage/30' : 'border-stone-200'} shadow-sm overflow-hidden flex flex-col">
+          <div class="relative h-44 bg-stone-200">
+            <img src="${h.img}" onerror="this.src='https://placehold.co/800x400/2F5D50/FAF8F5?text=${encodeURIComponent(h.name)}'" alt="${h.name}" class="w-full h-full object-cover" />
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-bold ${h.isAccessible ? 'bg-sage text-white' : h.tag.includes('gama alta') ? 'bg-terracotta text-white' : 'bg-charcoal/85 text-white'}">${h.tag}</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="text-[11px] uppercase tracking-wider text-muted font-semibold">${h.dest}</div>
+            <h3 class="font-serif text-lg font-semibold text-charcoal mt-0.5">${h.name}</h3>
+            <p class="text-sm font-bold text-terracotta mt-1">${h.price}</p>
+            <p class="text-xs text-muted mt-2 flex-1 leading-relaxed">${h.note}</p>
+            <a href="${h.url}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center justify-center gap-1.5 w-full py-2 rounded-xl border border-stone-300 hover:border-charcoal hover:bg-charcoal hover:text-white text-xs font-semibold text-charcoal transition">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Ver en Google Hotels
+            </a>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function setupFilters() {
+      document.querySelectorAll('#optionFilters .filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#optionFilters .filter-pill').forEach(b => {
+            b.className = 'filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-charcoal hover:border-charcoal transition';
+          });
+          btn.className = 'filter-pill active px-3.5 py-1.5 rounded-full text-xs font-medium border border-charcoal bg-charcoal text-white transition';
+          renderOptionsGrid(btn.dataset.filter);
+        });
+      });
+
+      document.querySelectorAll('#hotelFilters .hfilter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#hotelFilters .hfilter-pill').forEach(b => {
+            const isAcc = b.dataset.dest === 'accessible';
+            b.className = isAcc
+              ? 'hfilter-pill px-3 py-1.5 rounded-full text-xs font-medium border border-sage text-sage bg-sage/10 hover:bg-sage hover:text-white transition'
+              : 'hfilter-pill px-3 py-1.5 rounded-full text-xs font-medium border border-stone-300 bg-white text-charcoal hover:border-charcoal transition';
+          });
+          btn.className = 'hfilter-pill active px-3 py-1.5 rounded-full text-xs font-medium border border-charcoal bg-charcoal text-white transition';
+          renderHotelsGrid(btn.dataset.dest);
+        });
+      });
+
+      document.querySelectorAll('#routeSelectorPills .rfilter-pill').forEach(btn => {
+        btn.addEventListener('click', () => selectRoutePill(btn.dataset.route));
+      });
+    }
+
+    function selectRoutePill(routeKey) {
+      currentRouteKey = routeKey;
+      document.querySelectorAll('#routeSelectorPills .rfilter-pill').forEach(b => {
+        b.className = 'rfilter-pill px-3.5 py-2 rounded-xl text-xs font-semibold border border-stone-300 bg-white text-charcoal hover:border-charcoal transition';
+      });
+      const activeBtn = document.querySelector(`#routeSelectorPills .rfilter-pill[data-route="${routeKey}"]`);
+      if (activeBtn) activeBtn.className = 'rfilter-pill active px-3.5 py-2 rounded-xl text-xs font-semibold border border-charcoal bg-charcoal text-white shadow-sm transition';
+      drawFlightRoute(routeKey);
+    }
+
+    // ============================================================
+    // 9. D3.JS VECTOR WORLD FLIGHT MAP
+    // ============================================================
+    let currentRouteKey = 'op8a';
+
+    async function initWorldMap() {
+      try {
+        const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+        const world = await res.json();
+        worldGeoData = topojson.feature(world, world.objects.countries);
+      } catch (e) {
+        worldGeoData = null;
+      }
+      drawFlightRoute(currentRouteKey);
+    }
+
+    function drawFlightRoute(routeKey) {
+      const route = flightRoutes[routeKey];
+      if (!route) return;
+      document.getElementById('mapRouteTitle').textContent = route.title;
+      document.getElementById('mapRouteSubtitle').textContent = route.subtitle;
+      document.getElementById('mapTotalHours').textContent = route.totalHours;
+
+      // Render Table
+      const tbody = document.getElementById('flightTableBody');
+      tbody.innerHTML = route.segments.map(s => {
+        const gfUrl = `https://www.google.com/travel/flights?q=Flights+from+${s.from}+to+${s.to}`;
+        const statusBadge = s.status === 'Ruta verificada'
+          ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 text-stone-700 border border-stone-200 whitespace-nowrap">Ruta verificada</span>'
+          : '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-white text-stone-500 border border-stone-200 whitespace-nowrap">Por confirmar</span>';
+        const milesBadge = s.miles
+          ? '<span class="ml-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-latam text-white whitespace-nowrap">Con millas</span>'
+          : '';
+        return `
+          <tr class="flight-row" data-seg="${s.n}">
+            <td class="px-4 py-3 font-semibold text-stone-700">${s.n}</td>
+            <td class="px-3 py-3">
+              <a href="${gfUrl}" target="_blank" rel="noopener noreferrer" class="font-medium text-charcoal hover:text-latam underline decoration-stone-300 underline-offset-2">${s.label}</a>
+              <div class="text-[11px] text-stone-500 mt-0.5">${s.carrier}</div>
+            </td>
+            <td class="px-3 py-3 text-right font-mono text-xs text-stone-700">${s.hours}</td>
+            <td class="px-4 py-3">${statusBadge}${milesBadge}</td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render D3 SVG Map
+      const svg = d3.select('#worldFlightSvg');
+      svg.selectAll('*').remove();
+      const width = 900, height = 500;
+      svg.attr('viewBox', `0 0 ${width} ${height}`);
+
+      const projection = d3.geoNaturalEarth1().scale(158).translate([width / 2, height / 2 + 22]);
+      const path = d3.geoPath().projection(projection);
+
+      if (worldGeoData) {
+        svg.append('g')
+          .selectAll('path')
+          .data(worldGeoData.features)
+          .join('path')
+          .attr('d', path)
+          .attr('fill', '#E5E7EB')
+          .attr('stroke', '#FFFFFF')
+          .attr('stroke-width', 0.6);
+      }
+
+      // Draw arcs
+      const arcsGroup = svg.append('g');
+      route.segments.forEach(s => {
+        const c1 = airportCoords[s.from];
+        const c2 = airportCoords[s.to];
+        if (!c1 || !c2) return;
+        const geo = { type: 'LineString', coordinates: [c1, c2] };
+        const color = s.type === 'miles' ? '#1D4ED8' : s.type === 'return' ? '#6B7280' : '#1C1917';
+        const dash = s.type === 'return' ? '5,4' : 'none';
+        const sw = s.type === 'miles' ? 3 : 2;
+
+        arcsGroup.append('path')
+          .datum(geo)
+          .attr('d', path)
+          .attr('class', 'flight-arc')
+          .attr('data-seg', s.n)
+          .attr('stroke', color)
+          .attr('stroke-width', sw)
+          .attr('stroke-dasharray', dash)
+          .attr('stroke-opacity', 0.9);
+      });
+
+      // Draw airport dots
+      const uniqueAirports = new Set();
+      route.segments.forEach(s => { uniqueAirports.add(s.from); uniqueAirports.add(s.to); });
+      const dotsGroup = svg.append('g');
+      uniqueAirports.forEach(code => {
+        const coord = airportCoords[code];
+        if (!coord) return;
+        const [x, y] = projection(coord);
+        dotsGroup.append('circle')
+          .attr('cx', x).attr('cy', y).attr('r', 3.5)
+          .attr('fill', '#1C1917').attr('stroke', '#FFFFFF').attr('stroke-width', 1.2);
+      });
+
+      // Interactive hover linking
+      function highlightSeg(n) {
+        svg.selectAll('.flight-arc').classed('dimmed', true).classed('highlighted', false);
+        svg.selectAll(`.flight-arc[data-seg="${n}"]`).classed('dimmed', false).classed('highlighted', true);
+        tbody.querySelectorAll('.flight-row').forEach(r => r.classList.remove('active'));
+        const row = tbody.querySelector(`.flight-row[data-seg="${n}"]`);
+        if (row) row.classList.add('active');
+      }
+      function clearHighlight() {
+        svg.selectAll('.flight-arc').classed('dimmed', false).classed('highlighted', false);
+        tbody.querySelectorAll('.flight-row').forEach(r => r.classList.remove('active'));
+      }
+
+      tbody.querySelectorAll('.flight-row').forEach(row => {
+        row.addEventListener('mouseenter', () => highlightSeg(row.dataset.seg));
+        row.addEventListener('mouseleave', clearHighlight);
+      });
+      svg.selectAll('.flight-arc').on('mouseenter', function () {
+        highlightSeg(d3.select(this).attr('data-seg'));
+      }).on('mouseleave', clearHighlight);
+    }
+
+    // ============================================================
+    // 10. SLIDE-OVER OPTION DRAWER
+    // ============================================================
+    function openOptionDrawer(id) {
+      const o = optionsData.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('drawerBadges').innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-charcoal text-white">${o.medal} ${o.badge}</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-latam">Score ${o.score.toFixed(1)}/5</span>
+        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-linen text-charcoal">${o.nights}</span>
+      `;
+      document.getElementById('drawerTitle').textContent = o.name;
+      document.getElementById('drawerFooterTotal').textContent = `USD ${o.cost.toLocaleString('es-UY')}` + (o.accessibleCost < o.cost ? ` (~$${o.accessibleCost.toLocaleString('es-UY')} accesibles)` : '');
+      document.getElementById('drawerFlightMapBtn').onclick = () => jumpToFlightMap(o.routeKey);
+
+      document.getElementById('drawerBody').innerHTML = `
+        <!-- Photo Gallery -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          ${o.gallery.map(g => `
+            <div class="rounded-xl overflow-hidden bg-stone-200 relative h-36">
+              <img src="${g.url}" onerror="this.src='https://placehold.co/600x400/1C1917/FAF8F5?text=${encodeURIComponent(g.caption)}'" alt="${g.caption}" class="w-full h-full object-cover" />
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-2 text-[11px] text-white font-medium">${g.caption}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="bg-white rounded-2xl p-5 border border-stone-200 space-y-2.5 text-sm">
+          <div class="font-serif text-lg font-semibold text-charcoal">Resumen ejecutivo</div>
+          <p class="text-muted"><strong class="text-charcoal">Itinerario:</strong> ${o.itinerary}</p>
+          <p class="text-muted"><strong class="text-charcoal">Clima en septiembre:</strong> ${o.climateLabel} · <strong class="text-charcoal">Ritmo:</strong> ${o.ritmo}</p>
+          <p class="text-sage"><strong>✓ A favor:</strong> ${o.pros}</p>
+          <p class="text-terracotta"><strong>! A considerar:</strong> ${o.cons}</p>
+          ${o.accessibleNote ? `<div class="mt-2 p-3 rounded-xl bg-sage/10 border border-sage/30 text-xs text-sage font-medium">✨ ${o.accessibleNote}</div>` : ''}
+        </div>
+
+        <!-- Activities by Category -->
+        <div>
+          <h3 class="font-serif text-lg font-semibold text-charcoal mb-3">Actividades destacadas</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="bg-white p-4 rounded-xl border border-stone-200">
+              <div class="font-bold text-latam uppercase tracking-wider mb-1.5">Playa &amp; Agua</div>
+              <ul class="space-y-1 text-muted list-disc pl-4">${o.activities.playa.map(a => `<li>${a}</li>`).join('')}</ul>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-stone-200">
+              <div class="font-bold text-sage uppercase tracking-wider mb-1.5">Trekking &amp; Naturaleza</div>
+              <ul class="space-y-1 text-muted list-disc pl-4">${o.activities.trekking.map(a => `<li>${a}</li>`).join('')}</ul>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-stone-200">
+              <div class="font-bold text-terracotta uppercase tracking-wider mb-1.5">Cultura &amp; Arquitectura</div>
+              <ul class="space-y-1 text-muted list-disc pl-4">${o.activities.cultura.map(a => `<li>${a}</li>`).join('')}</ul>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-stone-200">
+              <div class="font-bold text-charcoal uppercase tracking-wider mb-1.5">Gastronomía &amp; Cocina</div>
+              <ul class="space-y-1 text-muted list-disc pl-4">${o.activities.gastronomia.map(a => `<li>${a}</li>`).join('')}</ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hotel Breakdown Table -->
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between">
+            <h3 class="font-serif text-lg font-semibold text-charcoal">Desglose de hoteles verificados</h3>
+            <span class="text-xs font-bold text-charcoal">Total hoteles: $${o.alojamiento.toLocaleString('es-UY')}</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-linen text-charcoal uppercase tracking-wider">
+                <tr>
+                  <th class="px-4 py-2.5">Etapa</th>
+                  <th class="px-4 py-2.5">Hotel sugerido</th>
+                  <th class="px-4 py-2.5 text-center">Noches</th>
+                  <th class="px-4 py-2.5 text-right">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-stone-100">
+                ${o.hotelBreakdown.map(h => `
+                  <tr>
+                    <td class="px-4 py-2.5 font-medium text-charcoal">${h.stage}</td>
+                    <td class="px-4 py-2.5"><a href="${h.url}" target="_blank" rel="noopener noreferrer" class="underline hover:text-latam">${h.hotel}</a><div class="text-[11px] text-muted">${h.range}</div></td>
+                    <td class="px-4 py-2.5 text-center">${h.nights}</td>
+                    <td class="px-4 py-2.5 text-right font-semibold">$${h.subtotal.toLocaleString('es-UY')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const overlay = document.getElementById('optionDetailOverlay');
+      const drawer = document.getElementById('optionDetailDrawer');
+      overlay.classList.remove('hidden');
+      setTimeout(() => {
+        overlay.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+      }, 10);
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeOptionDrawer() {
+      const overlay = document.getElementById('optionDetailOverlay');
+      const drawer = document.getElementById('optionDetailDrawer');
+      overlay.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      setTimeout(() => overlay.classList.add('hidden'), 280);
+      drawer.setAttribute('aria-hidden', 'true');
+    }
+
+    // ============================================================
+    // 11. WHATSAPP COPY (using execCommand for iFrame compatibility)
+    // ============================================================
+    function setupWhatsappCopy() {
+      const btn = document.getElementById('copyWhatsappBtn');
+      const confirm = document.getElementById('copyConfirm');
+      btn.addEventListener('click', () => {
+        const text = document.getElementById('whatsappText').innerText;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          confirm.classList.remove('hidden');
+          setTimeout(() => confirm.classList.add('hidden'), 3000);
+        } catch (e) {}
+        document.body.removeChild(ta);
+      });
+    }
+  </script>
+</body>
+</html>
